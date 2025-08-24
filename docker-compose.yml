@@ -1,0 +1,51 @@
+services:
+  redis_container:
+    image: redis:7
+    container_name: redis_container
+    ports:
+      - "6379:6379"
+
+  postgres_feedback_contianer:
+    image: postgres:15
+    container_name: postgres_feedback_contianer
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: feedback_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_volume2:/var/lib/postgresql/data
+    restart: always
+  feedback_collector_container:
+    build:
+      context: ./Feedback_Collector_Service/FeedbackCollectorService
+    container_name: feedback_collector_container
+    ports:
+      - "9070:7070"
+    environment:
+      REDIS_HOST: redis_container
+      REDIS_PORT: 6379
+    depends_on:
+      - redis_container
+
+  worker_container:
+    build:
+      context: ./Worker_service
+    container_name: worker_container
+    ports:
+      - "9080:7080"
+    environment:
+      REDIS_HOST: redis_container
+      REDIS_PORT: 6379
+      POSTGRES_USERNAME: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST: postgres_feedback_contianer
+      POSTGRES_DB: feedback_db
+    depends_on:
+      - redis_container
+      - postgres_feedback_contianer
+
+volumes:
+  postgres_volume2:
+
