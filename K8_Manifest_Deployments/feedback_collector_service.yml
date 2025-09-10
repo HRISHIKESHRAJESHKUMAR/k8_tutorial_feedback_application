@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: collector-service
+spec:
+  type: NodePort
+  ports:
+    - name: collector-service-ports
+      port: 9070
+      targetPort: 7070
+      nodePort: 31000
+  selector:
+    app: collector
